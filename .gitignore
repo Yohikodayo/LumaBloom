@@ -1,0 +1,58 @@
+# Node.js 依賴、快取與日誌；保留 package-lock.json
+node_modules/
+.npm/
+*.log
+*.tsbuildinfo
+
+# Angular 快取與編譯產物
+.angular/
+/dist/
+/out-tsc/
+
+# Electron 打包產物；build/ 內的圖示與權限設定需納入版控
+/release/
+/out/
+*.app/
+*.dmg
+*.dmg.blockmap
+*.asar
+
+# 測試報告
+/coverage/
+/.nyc_output/
+/playwright-report/
+/test-results/
+
+# macOS 系統檔案
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100/
+.Trashes/
+
+# 編輯器暫存與個人設定
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+*.swp
+*.swo
+*~
+
+# 本機環境與簽署機密；保留環境設定範本
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.p12
+*.pfx
+*.key
+*.p8
+
+# 暫存資料
+/tmp/
+/temp/
+.cache/
