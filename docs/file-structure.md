@@ -62,16 +62,16 @@ app ID 在發布前使用開發者可控制的反向網域值；不要把佔位�
 | 路徑 | 用途 |
 |---|---|
 | src/app/features/editor/editor.component.ts | 組合工具列、畫布與參數面板 |
-| src/app/features/editor/editor.component.html | 編輯器版面 |
-| src/app/features/editor/editor.component.scss | 編輯器響應式桌面配置 |
-| src/app/features/editor/state/editor.store.ts | Signals 編輯狀態及參數快照 |
+| src/app/features/editor/editor.component.html | 上方工具列、左側影像顯示區與右側參數設定面板 |
+| src/app/features/editor/editor.component.scss | 左右雙欄桌面配置、左側彈性寬度與右側獨立捲動 |
+| src/app/features/editor/state/editor.store.ts | Signals 編輯狀態及參數快照；獨立管理預覽模式、視角及比對位置等檢視狀態 |
 | src/app/features/editor/state/history.store.ts | 有界限的復原／重做紀錄 |
-| src/app/features/editor/canvas/preview-canvas.component.ts | Canvas、縮放、平移及 GPU 預覽生命週期 |
-| src/app/features/editor/toolbar/editor-toolbar.component.ts | 匯入、復原、比較及匯出按鈕 |
+| src/app/features/editor/canvas/preview-canvas.component.ts | Canvas、縮放、平移、效果／原圖／比對顯示、可拖曳分隔線及 GPU 預覽生命週期 |
+| src/app/features/editor/toolbar/editor-toolbar.component.ts | 匯入、復原、效果／原圖／比對模式切換及匯出按鈕 |
 | src/app/features/editor/panels/bloom-panel.component.ts | Bloom 參數控制 |
-| src/app/features/editor/panels/mask-panel.component.ts | 遮罩工具控制 |
+| src/app/features/editor/panels/mask-panel.component.ts | 遮色片狀態與編輯入口；進階支援多層清單、範圍組合及工具控制 |
 | src/app/features/editor/panels/preset-panel.component.ts | 預設集選擇及儲存 |
-| src/app/features/editor/mask/mask-controller.ts | 螢幕位置轉原圖座標、筆刷事件 |
+| src/app/features/editor/mask/mask-controller.ts | 螢幕位置轉原圖座標、筆刷事件；進階處理漸層控制點與選取層輸入 |
 | src/app/features/export/export-dialog.component.ts | 格式、品質、背景與輸出確認 |
 | src/app/features/export/export.service.ts | 匯出請求、進度、取消與結束狀態 |
 
@@ -100,7 +100,7 @@ UI 只調整狀態與發出工作，不在 component 內撰寫 Bloom shader 或�
 | src/engine/shaders/upsample.frag.glsl | 上採樣與尺度混合 |
 | src/engine/shaders/composite.frag.glsl | 強度、曝光、染色與最終合成 |
 | src/engine/shaders/output.frag.glsl | 顯示／輸出編碼與範圍限制 |
-| src/engine/mask/mask-rasterizer.ts | 原圖座標遮罩與像素化 |
+| src/engine/mask/mask-rasterizer.ts | 原圖座標遮罩與像素化；進階支援筆刷、漸層及範圍組合的共用規則 |
 | src/engine/tiles/tile-planner.ts | 區塊規劃、記憶體及濾鏡 overlap |
 | src/engine/tiles/tile-renderer.ts | 依全圖座標渲染、裁除 overlap |
 | src/engine/resources/disposable.ts | 資源生命週期介面 |
@@ -154,7 +154,7 @@ utility process 僅接收輸出工作資料，不接受任意輸出路徑；檔�
 | shared/contracts/desktop-api.ts | window.desktop 公開介面 |
 | shared/contracts/document.ts | 文件中繼資料與 ID |
 | shared/contracts/effects.ts | 效果參數及單位 |
-| shared/contracts/mask.ts | 遮罩座標、筆畫與快照 |
+| shared/contracts/mask.ts | 遮罩座標、筆畫與快照；進階版本定義有序子範圍、組合操作與圖層歸屬 |
 | shared/contracts/presets.ts | 預設集資料及 schemaVersion |
 | shared/contracts/export.ts | 格式、工作 ID、進度與取消協定 |
 | shared/contracts/errors.ts | 可跨程序傳送的錯誤結構 |
@@ -182,6 +182,8 @@ window.desktop 的全域型別宣告放在 src/types/desktop.d.ts。
 | tests/integration/ | IPC、取消、編碼與檔案寫入測試 |
 | tests/e2e/ | Electron 匯入至輸出的關鍵流程 |
 | tests/fixtures/ | 小型合成影像，不放使用者原始照片 |
+| docs/features.md | 功能需求、操作行為與光效控制語意 |
+| docs/ROADMAP.md | 開發階段、待辦項目、進度與階段驗收 |
 | docs/color-policy.md | 色彩轉換與透明度詳細規格 |
 | docs/performance.md | 實機耗時、記憶體與測試條件 |
 | docs/release.md | 版本、簽署、公證、DMG 驗證及發布流程 |
