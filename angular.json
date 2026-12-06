@@ -1,0 +1,43 @@
+{
+  "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
+  "version": 1,
+  "cli": { "analytics": false, "cache": { "enabled": false } },
+  "projects": {
+    "lumabloom": {
+      "projectType": "application",
+      "root": "",
+      "sourceRoot": "src",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "outputPath": { "base": "dist/renderer", "browser": "" },
+            "index": "src/index.html",
+            "browser": "src/main.ts",
+            "tsConfig": "tsconfig.app.json",
+            "webWorkerTsConfig": "tsconfig.worker.json",
+            "inlineStyleLanguage": "scss",
+            "styles": ["src/styles.scss"],
+            "security": { "autoCsp": false }
+          },
+          "configurations": {
+            "production": {
+              "optimization":{"scripts":true,"styles":{"minify":true,"inlineCritical":false},"fonts":false},
+              "fileReplacements":[{"replace":"src/app/development-tools.ts","with":"src/app/development-tools.production.ts"}],
+              "outputHashing": "all",
+              "budgets": [{ "type": "initial", "maximumWarning": "500kB", "maximumError": "750kB" }]
+            },
+            "development": { "optimization": false, "sourceMap": true, "extractLicenses": false }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "options": { "host": "127.0.0.1", "port": 4200 },
+          "configurations": { "development": { "buildTarget": "lumabloom:build:development" } },
+          "defaultConfiguration": "development"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "lib": ["ES2022", "DOM"], "types": ["node"], "noEmit": true },
+  "include": ["tests/unit/**/*.ts", "tests/gpu/**/*.ts", "shared/**/*.ts", "src/engine/**/*.ts", "electron/security/policies.ts", "vitest.config.ts"]
+}
