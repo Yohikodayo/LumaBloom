@@ -1,0 +1,34 @@
+# 採 ad-hoc 簽章直接散布，不要求 Developer ID 或 Apple 公證；發布前替換正式 app ID 並驗收安裝產物。
+appId: local.lumabloom.development
+productName: LumaBloom
+directories:
+  output: release
+asar: true
+electronDist: node_modules/electron/dist
+npmRebuild: false
+files:
+  - dist/renderer/**
+  - dist/electron/**
+  - package.json
+  - '!node_modules/**'
+mac:
+  target:
+    - target: dmg
+      arch:
+        - arm64
+  category: public.app-category.photography
+  identity: '-'
+  notarize: false
+  hardenedRuntime: false
+  gatekeeperAssess: false
+  minimumSystemVersion: '13.0'
+  artifactName: '${productName}-${version}-${arch}.${ext}'
+dmg:
+  title: LumaBloom
+  contents:
+    - x: 140
+      y: 200
+    - x: 420
+      y: 200
+      type: link
+      path: /Applications

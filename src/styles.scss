@@ -1,0 +1,27 @@
+@use "./app/share/styles/tokens";
+
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+body {
+  background: tokens.$background;
+  color: tokens.$text;
+  font:
+    14px/1.6 system-ui,
+    -apple-system,
+    sans-serif;
+}
+button {
+  font: inherit;
+}
+button:focus-visible {
+  outline: 2px solid tokens.$accent;
+  outline-offset: 4px;
+}

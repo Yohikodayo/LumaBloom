@@ -1,0 +1,300 @@
+@use "../../share/styles/tokens";
+:host,
+main {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 22px;
+  border-bottom: 1px solid tokens.$border;
+  flex-shrink: 0;
+}
+header strong {
+  font-size: 20px;
+  letter-spacing: 0.03em;
+}
+.badge {
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  color: tokens.$muted;
+  margin-right: 20px;
+}
+.spacer {
+  flex: 1;
+}
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  flex: 1;
+  min-height: 0;
+}
+.image-area {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+}
+nav {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding: 12px 18px;
+  background: #191c23;
+}
+nav button {
+  padding: 5px 18px;
+}
+.canvas-holder {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  position: relative;
+}
+lumabloom-preview {
+  width: 100%;
+}
+.empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  pointer-events: none;
+  max-width: 580px;
+  margin: auto;
+  padding: 32px;
+}
+.empty > p:first-child {
+  color: tokens.$accent;
+  letter-spacing: 0.25em;
+  font-size: 11px;
+}
+.empty h1 {
+  font-size: 28px;
+  font-weight: 500;
+}
+.empty p {
+  color: tokens.$muted;
+}
+footer {
+  display: flex;
+  padding: 7px 18px;
+  font-size: 11px;
+  color: tokens.$muted;
+  border-top: 1px solid tokens.$border;
+}
+aside {
+  background: tokens.$surface;
+  border-left: 1px solid tokens.$border;
+  padding: 0 14px;
+  overflow-y: auto;
+}
+fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+section section,
+aside section {
+  padding: 14px;
+  margin: 10px 0;
+  border: 1px solid tokens.$border;
+  border-radius: 8px;
+  background: #222832;
+}
+h2 {
+  font-size: 14px;
+  margin: 0 0 14px;
+  font-weight: 600;
+}
+.section-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.section-title h2 {
+  margin: 0;
+}
+.parameter {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  align-items: center;
+  margin: 11px 0;
+  font-size: 12px;
+}
+.parameter > input[type="range"] {
+  grid-column: 1/-1;
+  width: 100%;
+  accent-color: tokens.$accent;
+}
+.numeric {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+.numeric input {
+  width: 72px;
+  text-align: right;
+}
+small,
+.muted {
+  color: tokens.$muted;
+  font-size: 11px;
+}
+p.muted {
+  line-height: 1.7;
+}
+.inline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0;
+}
+.inline > input:not([type="color"]) {
+  flex: 1;
+  min-width: 0;
+}
+.inline > input[type="color"] {
+  margin-left: auto;
+}
+input,
+select,
+button {
+  font: inherit;
+  font-size: 12px;
+  color: tokens.$text;
+  background: #252a35;
+  border: 1px solid #3c4455;
+  border-radius: 5px;
+  padding: 7px 9px;
+}
+select {
+  width: 100%;
+}
+button {
+  cursor: pointer;
+  white-space: nowrap;
+}
+button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+input[type="color"] {
+  width: 48px;
+  height: 31px;
+  padding: 2px;
+}
+input[type="checkbox"] {
+  accent-color: tokens.$accent;
+}
+.primary {
+  background: tokens.$accent;
+  color: #151925;
+  border-color: tokens.$accent;
+}
+.active {
+  border-color: tokens.$accent;
+  background: #324c66;
+  color: #e4eaff;
+}
+.subtle {
+  padding: 3px 7px;
+  background: transparent;
+  color: tokens.$muted;
+  border-color: transparent;
+  font-size: 11px;
+}
+fieldset:disabled {
+  opacity: 0.45;
+}
+.status {
+  min-height: 36px;
+  display: flex;
+  gap: 15px;
+  align-items: center;
+  padding: 5px 20px;
+  border-top: 1px solid tokens.$border;
+  font-size: 11px;
+  color: tokens.$muted;
+}
+.status progress {
+  margin-left: auto;
+  max-width: 180px;
+}
+p[role="alert"] {
+  color: #ffb7aa;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+dialog {
+  color: tokens.$text;
+  background: tokens.$surface;
+  border: 1px solid tokens.$border;
+  border-radius: 12px;
+  width: 440px;
+  padding: 26px;
+}
+dialog::backdrop {
+  background: #080a0ec9;
+}
+dialog > label {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 16px 0;
+}
+dialog select {
+  margin-left: auto;
+  width: 180px;
+}
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 24px;
+}
+details {
+  padding: 20px 0;
+  color: tokens.$muted;
+  font-size: 11px;
+}
+details pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.panel-heading {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 17px 0;
+  background: tokens.$surface;
+  border-bottom: 1px solid tokens.$border;
+}
+.panel-heading h2 { margin: 0; }
+.mode-card { display: flex; align-items: center; gap: 18px; font-size: 12px; }
+.mode-pill { flex: 1; text-align: center; background: #324c66; border: 1px solid #4d6c8b; border-radius: 5px; padding: 8px; }
+.radius-unit { width: auto; max-width: 150px; font-size: 10px; padding: 4px; }
+.toggle { display: flex; gap: 6px; align-items: center; font-size: 12px; }
+.panel-actions { position: sticky; bottom: 0; padding: 12px 0; background: tokens.$surface; border-top: 1px solid tokens.$border; z-index: 2; }
+.panel-actions button { width: 100%; padding: 12px; font-weight: 600; }
+input[type="range"] { padding: 0; height: 14px; }
+input:disabled { opacity: 0.4; }
+.layer-actions { display: flex; gap: 5px; }
+.layer-list { display: grid; gap: 6px; max-height: 180px; overflow-y: auto; }
+.layer-row { display: flex; align-items: center; gap: 8px; }
+.layer-row > input { flex-shrink: 0; }
+.layer-row > button { flex: 1; min-width: 0; text-align: left; overflow: hidden; text-overflow: ellipsis; }
+.layer-row.selected > button { border-color: #85b6df; background: #324c66; box-shadow: inset 3px 0 #b2ddff; }

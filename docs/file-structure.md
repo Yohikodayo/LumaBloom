@@ -1,208 +1,114 @@
-# LumaBloom 檔案架構與用途
+# LumaBloom 檔案結構與用途
 
-## 閱讀方式
+以下列出目前實際模組。後續功能不預先建立空殼；實作狀態與驗收見 [ROADMAP](ROADMAP.md)及[驗收紀錄](validation/phase-1-acceptance.md)。
 
-以下是預計建立的檔案架構，不代表全部已實作。
-以 Angular 專案作為根目錄，Electron、共用契約與影像引擎各自分離。
-只在實作對應功能時建立檔案，不預先產生空模組。
-
-## 根目錄與建置設定
+## 根目錄與建置
 
 | 路徑 | 用途 |
 |---|---|
-| AGENTS.md | 開發代理與維護者遵循的實作規範 |
-| architecture.md | 程序邊界、渲染流程、色彩與輸出政策 |
-| file-structure.md | 本文件，說明路徑與責任 |
-| README.md | 安裝、開發、打包與實際使用說明 |
-| package.json | 專案資訊、依賴與 npm scripts |
-| package-lock.json | 鎖定依賴供 npm ci 使用 |
-| .nvmrc | 固定 Node.js 版本 |
-| .gitignore | 排除依賴、產物、暫存及機密 |
-| angular.json | Angular UI 與匯出 renderer 的建置設定 |
-| tsconfig.json | TypeScript 共用嚴格設定 |
-| tsconfig.app.json | Angular UI 編譯範圍 |
-| tsconfig.electron.json | main、preload 與 utility 編譯範圍 |
-| tsconfig.export.json | 匯出 renderer 編譯範圍 |
-| electron-builder.yml | app ID、arm64、DMG、資源與簽署設定 |
-| eslint.config.mjs | 程式碼靜態檢查 |
-| vitest.config.ts | 純邏輯單元測試設定 |
-| playwright.config.ts | Electron 整合測試設定 |
+| AGENTS.md | 專案規範與交付準則 |
+| package.json／package-lock.json | 指令、固定依賴與 npm 重現安裝 |
+| .nvmrc／.npmrc | Node 版本、精確依賴與 engine 檢查 |
+| angular.json | renderer 輸出、Worker 設定與正式開發工具替換 |
+| tsconfig*.json | strict、DOM／Node／Worker 與測試邊界 |
+| eslint.config.mjs／vitest.config.ts | 靜態限制與單元測試 |
+| electron-builder.yml | arm64、資源、ad-hoc 簽章及 DMG |
+| scripts/dev.mjs | 開發程序、就緒檢查與清理 |
+| scripts/build-electron.mjs | 四個桌面入口的單檔 CommonJS |
+| scripts/build-export.mjs | sandbox 匯出 renderer 與 HTML |
+| scripts/build-gpu-tests.mjs | 不隨產品封裝的獨立數值驗證頁 |
+| scripts/check-package.mjs | 深層簽章、資源與封裝內容檢查 |
 
-app ID 在發布前使用開發者可控制的反向網域值；不要把佔位值當成正式身分。
-
-## Angular 入口與共用部分
+## Angular 與互動
 
 | 路徑 | 用途 |
 |---|---|
-| src/index.html | 主視窗 HTML 入口及 CSP 相關設定 |
-| src/main.ts | 啟動 Angular |
-| src/styles.scss | 全域樣式入口 |
-| src/app/app.component.ts | 應用程式根元件 |
-| src/app/app.component.html | 主視窗骨架 |
-| src/app/app.component.scss | 根版面樣式 |
-| src/app/app.config.ts | 全域 provider 設定 |
-| src/app/core/desktop/desktop-api.service.ts | 封裝 preload API；提供具型別的介面 |
-| src/app/core/documents/document.service.ts | 匯入、關閉與文件生命週期 |
-| src/app/core/errors/error.service.ts | 錯誤代碼轉為使用者訊息 |
-| src/app/core/settings/settings.service.ts | 使用者設定存取 |
-| src/app/core/rendering/render-scheduler.service.ts | 預覽節流、版本及取消 |
-| src/app/share/components/slider-field/slider-field.component.ts | 共用滑桿元件及數值驗證 |
-| src/app/share/components/slider-field/slider-field.component.html | 滑桿模板 |
-| src/app/share/components/slider-field/slider-field.component.scss | 滑桿樣式 |
-| src/app/share/components/color-field/color-field.component.ts | 共用顏色輸入 |
-| src/app/share/components/progress-dialog/progress-dialog.component.ts | 進度及取消操作 |
-| src/app/share/styles/_tokens.scss | 色彩、間距、字級等設計變數 |
-| src/app/share/styles/_controls.scss | 共用表單與控制項樣式 |
+| src/main.ts／src/index.html／src/styles.scss | Angular 入口、HTML 與全域 SCSS |
+| src/app/app.component.ts／.html／.scss | 根元件；模板及樣式同目錄 |
+| src/app/app.config.ts | Angular providers |
+| src/app/core/desktop/desktop-api.service.ts | 已驗證桌面橋接、連線狀態與錯誤 |
+| src/app/core/documents/document.service.ts | 文件傳輸、解碼、替換與釋放 |
+| src/app/core/rendering/preview.service.ts | GPU、遮罩 Worker、節流、過期工作、預覽與釋放 |
+| src/app/features/editor/editor.component.ts／.html／.scss | 左影像／右參數、參數與遮罩狀態、預設集及匯出對話框 |
+| src/app/features/editor/state/control-values.ts | 原圖半徑百分比與 sRGB HSV 換算 |
+| src/app/features/editor/state/layers.ts | 獨立圖層建立、新增、相鄰選取與移除；完整歷史快照 |
+| src/app/features/editor/state/history.store.ts | 記憶體有界的復原／重做 |
+| src/app/features/editor/canvas/preview-canvas.component.ts／.html／.scss | 2D 顯示、共享視角、比對線與原圖座標筆刷；不持有 GPU |
+| src/app/share/directives/value-model.directive.ts | 型別化 input／select／checkbox 綁定 |
+| src/app/share/styles/_tokens.scss | 共用設計變數 |
+| src/app/development-tools.ts | 開發用合成來源與 GPU harness |
+| src/app/development-tools.production.ts | 正式替換，移除驗證工具依賴 |
+| src/workers/mask.worker.ts | 原圖座標遮罩光柵化 |
+| src/export-renderer/main.ts | 全解析度分塊、遮罩及逐列背壓傳輸 |
 
-採元件同目錄的 .ts／.html／.scss；表中僅列部分模板，其他元件遵循相同慣例。
-共用樣式放在 share/styles，不任意使用全域深層選擇器影響其他元件。
+## 獨立引擎
 
-## 編輯器功能
+`src/engine` 不引入 Angular、Electron 或 Node.js；`index.ts` 提供公開入口。
 
 | 路徑 | 用途 |
 |---|---|
-| src/app/features/editor/editor.component.ts | 組合工具列、畫布與參數面板 |
-| src/app/features/editor/editor.component.html | 上方工具列、左側影像顯示區與右側參數設定面板 |
-| src/app/features/editor/editor.component.scss | 左右雙欄桌面配置、左側彈性寬度與右側獨立捲動 |
-| src/app/features/editor/state/editor.store.ts | Signals 編輯狀態及參數快照；獨立管理預覽模式、視角及比對位置等檢視狀態 |
-| src/app/features/editor/state/history.store.ts | 有界限的復原／重做紀錄 |
-| src/app/features/editor/canvas/preview-canvas.component.ts | Canvas、縮放、平移、效果／原圖／比對顯示、可拖曳分隔線及 GPU 預覽生命週期 |
-| src/app/features/editor/toolbar/editor-toolbar.component.ts | 匯入、復原、效果／原圖／比對模式切換及匯出按鈕 |
-| src/app/features/editor/panels/bloom-panel.component.ts | Bloom 參數控制 |
-| src/app/features/editor/panels/mask-panel.component.ts | 遮色片狀態與編輯入口；進階支援多層清單、範圍組合及工具控制 |
-| src/app/features/editor/panels/preset-panel.component.ts | 預設集選擇及儲存 |
-| src/app/features/editor/mask/mask-controller.ts | 螢幕位置轉原圖座標、筆刷事件；進階處理漸層控制點與選取層輸入 |
-| src/app/features/export/export-dialog.component.ts | 格式、品質、背景與輸出確認 |
-| src/app/features/export/export.service.ts | 匯出請求、進度、取消與結束狀態 |
+| render-engine.ts | 自適應多尺度 Bloom、條紋、霧化／色散、GPU pass 與資源生命週期 |
+| gpu/capabilities.ts | WebGL 2／RGBA16F／GPU 上限檢查 |
+| gpu/shader-program.ts／shader-sources.ts | shader 程式與隨模組打包的 GLSL ES 3.00 |
+| color/srgb.ts／alpha.ts | 線性 RGB、預乘 alpha 與背景政策 |
+| passes/threshold.pass.ts | 可驗證的柔和門檻語意 |
+| decode/inspect-image.ts／decode-image.ts | 來源結構／色彩／EXIF 檢查、sRGB bitmap 與區塊讀取 |
+| decode/sample-color.ts | 從原圖讀取 1×1 sRGB 像素供取色 |
+| decode/icc-profile.ts | RGB ICC matrix/TRC 驗證及受預算限制的 iCCP 解壓 |
+| mask/mask-rasterizer.ts | 原圖座標、筆刷硬度、插值與預覽尺度 |
+| tiles/bloom-geometry.ts | 自適應降採樣、最大通道核、方向投影與完整濾鏡支援範圍 |
+| tiles/tile-planner.ts／tile-renderer.ts | 全圖格線、完整 overlap、惰性分塊、背壓與取消 |
+| encoding/png-encoder.ts | 逐列 RGBA8、sRGB chunk、DEFLATE 無損編碼 |
+| encoding/jpeg-encoder.ts | 第一方 baseline JFIF 4:4:4、DCT、量化及串流位元輸出 |
+| formats/png.ts | PNG chunk 與 CRC |
+| jobs/export-budget.ts | 扣除來源、頻帶及編碼器後，按剩餘記憶體配置匯出渲染預算 |
+| jobs/document-port.ts | 來源 MessagePort、序號確認、預算及取消 |
+| errors.ts | 錯誤代碼與繁體中文訊息 |
 
-UI 只調整狀態與發出工作，不在 component 內撰寫 Bloom shader 或檔案編碼。
-
-## 獨立影像引擎
-
-| 路徑 | 用途 |
-|---|---|
-| src/engine/index.ts | 引擎公開 API |
-| src/engine/render-engine.ts | 組合各 pass 並管理渲染生命週期 |
-| src/engine/gpu/capabilities.ts | 檢查 WebGL、浮點格式及 GPU 上限 |
-| src/engine/gpu/context.ts | WebGL context 初始化與失效處理 |
-| src/engine/gpu/texture-pool.ts | 貼圖與 framebuffer 重用、記憶體估算 |
-| src/engine/gpu/shader-program.ts | shader 編譯、連結與錯誤回報 |
-| src/engine/color/srgb.ts | sRGB 與線性 RGB 轉換定義 |
-| src/engine/color/alpha.ts | 預乘、反預乘與輸出 alpha 政策 |
-| src/engine/passes/threshold.pass.ts | 亮部擷取及光源遮罩 |
-| src/engine/passes/bloom.pass.ts | 多尺度光暈調度 |
-| src/engine/passes/composite.pass.ts | 原圖與光效的線性合成 |
-| src/engine/shaders/fullscreen.vert.glsl | 全螢幕三角形頂點 shader |
-| src/engine/shaders/linearize.frag.glsl | sRGB 轉線性 RGB |
-| src/engine/shaders/threshold.frag.glsl | 亮度門檻及 soft knee |
-| src/engine/shaders/downsample.frag.glsl | 金字塔降採樣 |
-| src/engine/shaders/blur.frag.glsl | 有限範圍可分離模糊 |
-| src/engine/shaders/upsample.frag.glsl | 上採樣與尺度混合 |
-| src/engine/shaders/composite.frag.glsl | 強度、曝光、染色與最終合成 |
-| src/engine/shaders/output.frag.glsl | 顯示／輸出編碼與範圍限制 |
-| src/engine/mask/mask-rasterizer.ts | 原圖座標遮罩與像素化；進階支援筆刷、漸層及範圍組合的共用規則 |
-| src/engine/tiles/tile-planner.ts | 區塊規劃、記憶體及濾鏡 overlap |
-| src/engine/tiles/tile-renderer.ts | 依全圖座標渲染、裁除 overlap |
-| src/engine/resources/disposable.ts | 資源生命週期介面 |
-| src/workers/mask.worker.ts | 遮罩 CPU 工作入口 |
-
-GLSL 必須由建置流程載入字串或作為本機資源封裝；不可依賴開發時的原始碼路徑。
-加入 Glare 時才新增 glare.pass.ts 與相對應 shader。
-
-## 匯出 renderer
+## 桌面與契約
 
 | 路徑 | 用途 |
 |---|---|
-| src/export-renderer/index.html | 隱藏匯出視窗入口 |
-| src/export-renderer/main.ts | 接收工作、建立 GPU context、分塊渲染 |
-| src/export-renderer/export-runner.ts | 工作狀態機、取消及進度 |
-| src/export-renderer/pixel-reader.ts | GPU 讀回、列方向轉換及輸出資料整理 |
+| electron/main.ts | 生命週期、選單、協定及標準測試設定隔離 |
+| electron/windows/main-window.ts | sandbox 主視窗、來源／導覽限制 |
+| electron/preload/index.ts | 最小桌面 API 與來源 port 轉送 |
+| electron/preload/export-preload.ts | 工作專屬匯出 port 轉送 |
+| electron/ipc/register-handlers.ts／editor.handlers.ts | 環境／文件／預設集／匯出 IPC、資料及擁有者驗證 |
+| electron/security/policies.ts／app-protocol.ts | 來源／資源路徑限制、CSP 與 Angular nonce |
+| electron/services/document-registry.ts | 私有來源 FileHandle／路徑與文件 ID |
+| electron/services/document-stream.ts | 有確認／背壓的來源傳輸 |
+| electron/services/preset.service.ts | 使用者 JSON、版本驗證與原子持久化 |
+| electron/services/export-coordinator.ts | 隱藏 renderer、utility、通道、進度與取消清理 |
+| electron/services/atomic-output.ts | 排他暫存寫入、fsync、rename 與失敗清理 |
+| electron/utility/encoder.ts | 編碼入口、逐列／逐筆確認，不自行開檔 |
+| shared/contracts/ | AppInfo、DesktopApi、文件／遮罩／預設集／匯出／效果型別 |
+| shared/defaults/effects.ts | 共用範圍、預設與單位 |
+| shared/validation/ | unknown 邊界驗證、標準結果及白名單匯出錯誤代碼 |
 
-匯出 renderer 與 Angular 預覽共同使用 src/engine。
-其 JavaScript、HTML 與 shader 資源必須納入獨立建置入口及打包清單。
-
-## Electron 桌面層
-
-| 路徑 | 用途 |
-|---|---|
-| electron/main.ts | 應用程式啟動、退出與單實例政策 |
-| electron/windows/main-window.ts | 主視窗及安全設定 |
-| electron/windows/export-window.ts | 隱藏匯出視窗及生命週期 |
-| electron/preload/index.ts | 主 UI 的最小 contextBridge API |
-| electron/preload/export-preload.ts | 匯出視窗專用工作通道 |
-| electron/ipc/register-handlers.ts | 集中註冊及清除 IPC handler |
-| electron/ipc/document.handlers.ts | 開啟、取得與關閉文件 |
-| electron/ipc/export.handlers.ts | 開始、取消與回報匯出 |
-| electron/ipc/preset.handlers.ts | 預設集存取 |
-| electron/services/document-registry.ts | 管理文件 ID 與私有來源路徑 |
-| electron/services/export-coordinator.ts | 渲染、編碼與寫入工作的調度 |
-| electron/services/file.service.ts | 驗證與受控檔案串流 |
-| electron/services/preset.service.ts | 版本化 JSON 預設集儲存 |
-| electron/services/settings.service.ts | userData 設定檔 |
-| electron/utility/encoder.ts | 編碼 utility process 入口 |
-| electron/utility/encoder-adapter.ts | 封裝選定編碼器與背壓 |
-| electron/security/validate-sender.ts | IPC 發送來源及擁有者驗證 |
-| electron/security/app-protocol.ts | 正式版受控本機資源協定 |
-| electron/menu/application-menu.ts | macOS 選單與快捷鍵 |
-
-utility process 僅接收輸出工作資料，不接受任意輸出路徑；檔案寫入由 main 控制。
-
-## 跨程序契約
+## 測試與文件
 
 | 路徑 | 用途 |
 |---|---|
-| shared/contracts/desktop-api.ts | window.desktop 公開介面 |
-| shared/contracts/document.ts | 文件中繼資料與 ID |
-| shared/contracts/effects.ts | 效果參數及單位 |
-| shared/contracts/mask.ts | 遮罩座標、筆畫與快照；進階版本定義有序子範圍、組合操作與圖層歸屬 |
-| shared/contracts/presets.ts | 預設集資料及 schemaVersion |
-| shared/contracts/export.ts | 格式、工作 ID、進度與取消協定 |
-| shared/contracts/errors.ts | 可跨程序傳送的錯誤結構 |
-| shared/validation/ | 外部參數的執行期驗證 |
-| shared/defaults/ | 參數預設值及限制範圍 |
-| shared/versioning/ | 設定與預設集的格式升級 |
+| tests/unit/ | 21 檔、93 項數值／狀態／檔案／IPC／串流／編碼測試 |
+| tests/helpers/ | 合成影像、來源結構與獨立 Float64 參考；不進產品 |
+| tests/gpu/ | 真實 WebGL、分塊、縮圖、codec 與 EXIF harness |
+| tests/e2e/desktop.test.mjs | 正式本機協定桌面煙霧測試 |
+| tests/e2e/workflow.test.mjs | 開發／打包版離線原生工作流程，隔離設定與檔案 |
+| docs/glow-reference.md | 使用者提供的光感／控制參考、已實作範圍與引擎缺口 |
+| docs/features.md／ROADMAP.md | 功能行為與分階段進度 |
+| docs/architecture.md／color-policy.md | 程序與演算法政策 |
+| docs/validation/phase-1-acceptance.md | 最新驗收證據與尚存阻礙 |
+| docs/performance.md／release.md | 實測限制、打包與簽署狀態 |
 
-型別宣告不能取代執行期驗證。此目錄不得 import Angular、Electron 或 Node.js API。
-window.desktop 的全域型別宣告放在 src/types/desktop.d.ts。
+## 產物與使用者資料
 
-## 資源、測試與腳本
+`dist/renderer/` 包含 Angular／Worker 及 `export/`；`dist/electron/` 包含四個桌面入口。`release/mac-arm64/LumaBloom.app` 為 arm64 本機產物，`release/`／`dist/`／依賴／快取不進 Git。沒有外部 shader 或 WASM 檔案需另行複製。
 
-| 路徑 | 用途 |
+預設集存於 Electron userData 的 `presets/`，名稱不作路徑；來源路徑只保留於 main。匯出同目錄暫存檔為 `.lumabloom-ID.tmp`，完成前不替換既有成品；取消或失敗需清理。
+
+| 新增路徑 | 用途 |
 |---|---|
-| public/icons/ | 介面圖示 |
-| public/presets/ | 隨軟體附帶的版本化預設集 |
-| build/icon.icns | macOS 應用程式圖示 |
-| build/entitlements.mac.plist | 簽署時依實際需要配置的權限 |
-| scripts/dev.mjs | 開發伺服器就緒後啟動 Electron，統一清理程序 |
-| scripts/build-electron.mjs | 編譯桌面程式與 preload |
-| scripts/build-export.mjs | 編譯匯出 renderer 與必要資源 |
-| scripts/check-package.mjs | 檢查打包內容、必要資源與機密排除 |
-| tests/unit/ | 色彩、參數、座標與資料驗證測試 |
-| tests/gpu/ | 實際 WebGL 渲染與分塊對照測試 |
-| tests/integration/ | IPC、取消、編碼與檔案寫入測試 |
-| tests/e2e/ | Electron 匯入至輸出的關鍵流程 |
-| tests/fixtures/ | 小型合成影像，不放使用者原始照片 |
-| docs/features.md | 功能需求、操作行為與光效控制語意 |
-| docs/ROADMAP.md | 開發階段、待辦項目、進度與階段驗收 |
-| docs/color-policy.md | 色彩轉換與透明度詳細規格 |
-| docs/performance.md | 實機耗時、記憶體與測試條件 |
-| docs/release.md | 版本、簽署、公證、DMG 驗證及發布流程 |
-
-GPU 測試需要真正的 WebGL 執行環境，不在純 Node 測試中假裝已驗證 shader。
-僅在採用特定測試 runner 或編碼器後新增相應設定與資源。
-
-## 建置產物與使用者資料
-
-| 路徑 | 用途 | 版控 |
-|---|---|---|
-| node_modules/ | 安裝依賴 | 排除 |
-| dist/renderer/ | Angular 正式 UI | 排除 |
-| dist/export-renderer/ | 匯出視窗程式與資源 | 排除 |
-| dist/electron/ | main、preload、utility 編譯結果 | 排除 |
-| release/ | .app、.dmg 與建置資訊 | 排除 |
-| coverage/ | 測試覆蓋報告 | 排除 |
-| app.getPath('userData')/presets/ | 使用者預設集 | 不在專案內 |
-| app.getPath('userData')/settings.json | 使用者偏好 | 不在專案內 |
-
-dist 的具體產物結構需由建置設定保證，與 Electron 載入位置一致。
-原始圖片、憑證、金鑰、權杖及個人路徑不得提交至專案。
+| src/engine/tiles/streamed-renderer.ts | 逐頻帶／逐層合成、低解析度光暈場與有界快取 |
+| src/engine/encoding/tile-row-writer.ts | 有效區塊組合為完整編碼列、背壓與末列完整性驗證 |
+| tests/unit/streamed-renderer.test.ts | 32 層快取汰換、預算不足與取消 |
+| tests/unit/tile-row-writer.test.ts | 不等寬末塊、不等高末頻帶、列順序與不完整輸出拒絕 |

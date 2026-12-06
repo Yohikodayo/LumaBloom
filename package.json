@@ -1,0 +1,55 @@
+{
+  "name": "lumabloom",
+  "productName": "LumaBloom",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Offline Bloom editor for macOS",
+  "main": "dist/electron/main.cjs",
+  "engines": {
+    "node": "24.16.0",
+    "npm": "11.13.0"
+  },
+  "packageManager": "npm@11.13.0",
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "typecheck": "ngc -p tsconfig.app.json --noEmit && tsc -p tsconfig.electron.json --noEmit && tsc -p tsconfig.worker.json --noEmit && tsc -p tsconfig.test.json --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "build:gpu-tests": "node scripts/build-gpu-tests.mjs",
+    "test:e2e": "npm run build && node --test tests/e2e/desktop.test.mjs",
+    "test:workflow": "npm run build && node --test tests/e2e/workflow.test.mjs",
+    "test:packaged": "LUMABLOOM_TEST_APP=release/mac-arm64/LumaBloom.app/Contents/MacOS/LumaBloom node --test tests/e2e/workflow.test.mjs",
+    "build:electron": "node scripts/build-electron.mjs",
+    "build:export": "node scripts/build-export.mjs",
+    "dist:mac": "npm run build && electron-builder --mac dmg --arm64 && node scripts/check-package.mjs",
+    "pack:mac": "npm run build && electron-builder --mac --arm64 --dir && node scripts/check-package.mjs",
+    "build": "ng build && npm run build:export && npm run build:electron"
+  },
+  "dependencies": {
+    "@angular/common": "21.2.26",
+    "@angular/compiler": "21.2.26",
+    "@angular/core": "21.2.26",
+    "@angular/platform-browser": "21.2.26",
+    "rxjs": "7.8.2",
+    "tslib": "2.9.1"
+  },
+  "overrides": {
+    "lru-cache@>=11.0.0 <12": "11.5.3",
+    "tar@>=7.0.0 <8": "7.5.23"
+  },
+  "devDependencies": {
+    "@angular/build": "21.2.31",
+    "@angular/cli": "21.2.31",
+    "@angular/compiler-cli": "21.2.26",
+    "@eslint/js": "9.39.5",
+    "@types/node": "24.19.4",
+    "electron": "45.6.1",
+    "electron-builder": "26.18.0",
+    "esbuild": "0.28.1",
+    "eslint": "9.39.5",
+    "playwright-core": "1.65.2",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.74.0",
+    "vitest": "4.1.12"
+  }
+}
