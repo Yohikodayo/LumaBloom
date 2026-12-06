@@ -1,0 +1,359 @@
+<main
+  [attr.data-ready]="ready()"
+  [attr.data-gpu-state]="preview.capability().ok ? 'supported' : 'unsupported'"
+>
+  <header>
+    <strong>LumaBloom</strong><span class="badge">BLOOM EDITOR</span>
+    <button
+      (click)="open()"
+      [disabled]="busy() || exporting() || !desktop.connected()"
+    >
+      匯入影像
+    </button>
+    <button (click)="undo()" [disabled]="!canUndo() || exporting()">復原</button
+    ><button (click)="redo()" [disabled]="!canRedo() || exporting()">
+      重做
+    </button>
+    <span class="spacer"></span>
+    @if (dirty()) {
+      <span class="muted">尚未匯出</span>
+    }
+
+  </header>
+  <div class="workspace">
+    <section class="image-area" aria-label="影像工作區">
+      <nav aria-label="預覽模式">
+        <button
+          [class.active]="mode() === 'effect'"
+          (click)="mode.set('effect')"
+        >
+          效果</button
+        ><button
+          [class.active]="mode() === 'original'"
+          (click)="mode.set('original')"
+        >
+          原圖</button
+        ><button
+          [class.active]="mode() === 'compare'"
+          (click)="mode.set('compare')"
+        >
+          比對</button
+        ><span class="spacer"></span>
+        @if (preview.processing()) {
+          <span class="muted" role="status">更新預覽…</span>
+        }
+      </nav>
+      <div class="canvas-holder">
+        <lumabloom-preview
+          [frame]="preview.frame()"
+          [mode]="mode()"
+          [showOverlay]="showOverlay()"
+          [editing]="editing() && !exporting()"
+          [picking]="picking() && !exporting()"
+          (picked)="pickColor($event)"
+          [tool]="brushTool"
+          [radiusPx]="brushDiameter / 2"
+          [hardness]="brushHardness"
+          (stroke)="addStroke($event)"
+          (draft)="draft($event)"
+        />
+        @if (!hasSource()) {
+          <div class="empty">
+            <p>LUMABLOOM</p>
+            <h1>從亮部，塑造光暈</h1>
+            <p>
+              匯入單張 JPEG 或 PNG<br />原圖保留，所有光效均為非破壞式調整。
+            </p>
+            @if (!desktop.connected()) {
+              <p>請重新啟動已更新的 Electron 開發程序，以啟用桌面檔案功能。</p>
+            }
+          </div>
+        }
+      </div>
+      <footer>
+        @if (info(); as image) {
+          <span
+            >{{ image.width }} × {{ image.height }} px · {{ image.format }} ·
+            {{ image.alpha ? "含透明度" : "不透明" }}</span
+          >
+        }
+        <span class="spacer"></span><span>8-bit sRGB 輸出</span>
+      </footer>
+    </section>
+    <aside aria-label="光效參數">
+      <div class="panel-heading"><h2>光效設定</h2><button class="subtle" (click)="reset()" [disabled]="!hasSource() || exporting()">重設</button></div>
+      <fieldset [disabled]="!hasSource() || exporting() || busy()">
+        <section class="layer-panel" aria-label="光效圖層">
+          <div class="section-title"><h2>光效圖層</h2><div class="layer-actions"><button class="subtle" (click)="removeLayer()" [disabled]="layers().length <= 1" title="至少保留一層，可取消勾選停用光效">移除</button><button (click)="addLayer()" [disabled]="layers().length >= 32">新增圖層</button></div></div>
+          <div class="layer-list" role="listbox" aria-label="選擇光效圖層">
+            @for (layer of layers(); track layer.id) {
+              <div class="layer-row" [class.selected]="activeLayerId() === layer.id">
+                <input type="checkbox" [attr.aria-label]="'啟用' + layer.name" [valueModel]="layer.enabled" (valueModelChange)="setLayerEnabled(layer.id, $event)" />
+                <button role="option" [attr.aria-selected]="activeLayerId() === layer.id" (click)="selectLayer(layer.id)">{{layer.name}}</button>
+              </div>
+            }
+          </div>
+          <p class="muted">下方參數與遮色片只調整選取圖層。</p>
+        </section>
+        <section class="mode-card"><span>模式</span><button [class.active]="advanced().mode === 'diffuse'" (click)="setGlowMode('diffuse')">漫反射</button><button [class.active]="advanced().mode === 'streak'" (click)="setGlowMode('streak')">條紋</button></section>
+        <section>
+          <h2>預設集</h2>
+          <select
+            aria-label="選擇光效預設"
+            [valueModel]="selectedPreset()"
+            (valueModelChange)="applyPreset($event)"
+          >
+            <option value="">選擇預設集</option>
+            @for (preset of presets(); track preset.id) {
+              <option [value]="preset.id">
+                {{ preset.name }}{{ preset.builtin ? " · 內建" : "" }}
+              </option>
+            }
+          </select>
+          <div class="inline">
+            <input
+              aria-label="預設集名稱"
+              placeholder="預設集名稱"
+              maxlength="80"
+              [(valueModel)]="presetName"
+            /><button (click)="savePreset()" [disabled]="!presetName.trim()">
+              儲存
+            </button>
+          </div>
+          <button
+            class="subtle"
+            (click)="deletePreset()"
+            [disabled]="!removablePreset()"
+          >
+            刪除使用者預設
+          </button>
+        </section>
+        <section>
+          <div class="section-title">
+            <h2>{{ advanced().mode === 'streak' ? '條紋光暈' : '漫反射光暈' }}</h2>
+            <select class="radius-unit" aria-label="半徑單位" [(valueModel)]="radiusUnit"><option value="percent">半徑：短邊 %</option><option value="px">半徑：原圖 px</option></select>
+          </div>
+          @for (field of fields; track field.key) {
+            <label class="parameter"
+              ><span>{{ field.label }}</span>
+              <div class="numeric">
+                <input
+                  type="number"
+                  [attr.aria-label]="field.label + '數值'"
+                  [min]="controlValue(field.key, field.min)"
+                  [max]="controlValue(field.key, field.max)"
+                  [step]="field.key === 'radiusPx' && radiusUnit === 'percent' ? 0.001 : controlValue(field.key, field.step)"
+                  [valueModel]="controlValue(field.key)"
+                  (valueModelChange)="changeControl(field.key, $event)"
+                  (change)="commit()"
+                  (blur)="commit()"
+                /><small>{{ controlUnit(field.key, field.unit) }}</small>
+              </div>
+              <input
+                type="range"
+                [attr.aria-label]="field.label"
+                [min]="controlValue(field.key, field.min)"
+                [max]="controlValue(field.key, field.max)"
+                [step]="field.key === 'radiusPx' && radiusUnit === 'percent' ? 0.001 : controlValue(field.key, field.step)"
+                [valueModel]="controlValue(field.key)"
+                (pointerdown)="begin()"
+                (valueModelChange)="changeControl(field.key, $event)"
+                (change)="commit()"
+                (blur)="commit()"
+            /></label>
+          }
+          @for (field of advancedFields; track field.key) {
+            @if (advanced().mode === 'streak' || (field.key !== 'rotationDeg' && field.key !== 'streakDetail')) {
+              <label class="parameter"><span>{{field.label}}</span><div class="numeric"><input type="number" [attr.aria-label]="field.label + '數值'" [min]="field.min" [max]="field.max" [step]="field.step" [valueModel]="+(advanced()[field.key] * field.scale).toFixed(2)" (valueModelChange)="changeAdvanced(field.key, $event)" (change)="commit()" (blur)="commit()" /><small>{{field.unit}}</small></div>
+                <input type="range" [attr.aria-label]="field.label" [min]="field.min" [max]="field.max" [step]="field.step" [valueModel]="advanced()[field.key] * field.scale" (pointerdown)="begin()" (valueModelChange)="changeAdvanced(field.key, $event)" (change)="commit()" (blur)="commit()" />
+              </label>
+            }
+          }
+          <p class="muted">半徑依原圖短邊換算；大範圍光暈依可用記憶體分塊處理。</p>
+        </section>
+        <section class="color-card">
+          <div class="section-title"><h2>光暈著色</h2><label class="toggle"><input type="checkbox" aria-label="啟用著色" [valueModel]="parameters().colorize.amount > 0" (valueModelChange)="toggleTint($event)" />著色</label></div>
+          <div class="inline">
+            <label for="tint">目標色</label
+            ><button [class.active]="picking()" (click)="startPicking()">{{ picking() ? '取消取色' : '取色' }}</button
+            ><input
+              id="tint"
+              type="color"
+              [valueModel]="tint"
+              (valueModelChange)="changeTint($event)"
+              (change)="commit()"
+              (blur)="commit()"
+            />
+          </div>
+          @for (field of hsvFields; track field.key) {
+            <label class="parameter"><span>{{field.label}}</span><div class="numeric"><input type="number" [attr.aria-label]="field.label + '數值'" min="0" [max]="field.max" step="1" [valueModel]="+tintHsv()[field.key].toFixed(1)" (valueModelChange)="changeHsv(field.key, $event)" (change)="commit()" (blur)="commit()" [disabled]="parameters().colorize.amount === 0" /><small>{{field.unit}}</small></div>
+              <input type="range" [attr.aria-label]="field.label" min="0" [max]="field.max" step="1" [valueModel]="tintHsv()[field.key]" (pointerdown)="begin()" (valueModelChange)="changeHsv(field.key, $event)" (change)="commit()" (blur)="commit()" [disabled]="parameters().colorize.amount === 0" />
+            </label>
+          }
+          <label class="parameter"
+            ><span>染色混合量</span
+            ><span>{{ (parameters().colorize.amount * 100).toFixed(0) }}%</span
+            ><input
+              aria-label="染色混合量"
+              type="range"
+              min="0"
+              max="1"
+              step=".01"
+              [valueModel]="parameters().colorize.amount"
+              (pointerdown)="begin()"
+              (valueModelChange)="changeColorAmount($event)"
+              (change)="commit()"
+              (blur)="commit()"
+          /></label>
+        </section>
+        <section>
+          <div class="section-title">
+            <h2>遮色片</h2>
+            <button (click)="picking.set(false); editing.set(!editing())">
+              {{ editing() ? "完成編輯" : "編輯" }}
+            </button>
+          </div>
+          <p class="muted">
+            {{
+              mask().strokes.length
+                ? "已套用 " + mask().strokes.length + " 筆筆畫"
+                : "未套用遮色片 · 全圖允許發光"
+            }}
+          </p>
+          @if (editing()) {
+            <div class="inline">
+              <button
+                [class.active]="brushTool === 'paint'"
+                (click)="brushTool = 'paint'"
+              >
+                繪製</button
+              ><button
+                [class.active]="brushTool === 'erase'"
+                (click)="brushTool = 'erase'"
+              >
+                擦除
+              </button>
+            </div>
+            <label class="parameter"
+              ><span>筆刷大小（原圖 px）</span
+              ><input
+                type="number"
+                aria-label="筆刷大小"
+                min="1"
+                max="8192"
+                [valueModel]="brushDiameter"
+                (valueModelChange)="setBrushSize($event)"
+            /></label>
+            <label class="parameter"
+              ><span>筆刷硬度</span
+              ><span>{{ (brushHardness * 100).toFixed(0) }}%</span
+              ><input
+                type="range"
+                aria-label="筆刷硬度"
+                min="0"
+                max="1"
+                step=".01"
+                [(valueModel)]="brushHardness"
+            /></label>
+            <label
+              ><input
+                type="checkbox"
+                [valueModel]="showOverlay()"
+                (valueModelChange)="showOverlay.set($event)"
+              />
+              顯示抑制範圍</label
+            >
+            <p class="muted">
+              直接在照片上繪製。Alt／空白鍵拖曳平移；原圖與比對模式暫停筆刷並隱藏疊色。
+            </p>
+          }
+        </section>
+      </fieldset>
+      @if (preview.error()) {
+        <p role="alert">{{ preview.error() }}</p>
+        <button (click)="rebuild()">重建預覽</button>
+      }
+      @if (!preview.capability().ok) {
+        <p role="alert">
+          此裝置缺少必要的 WebGL 2 浮點能力，無法進行光效編輯。
+        </p>
+      }
+      @if (error()) {
+        <p role="alert">{{ error() }}</p>
+      }
+      @if (development) {
+        <details>
+          <summary>開發驗證</summary>
+          <button (click)="validateEngine($event.altKey)" title="按住 Alt 加入 39MP 三層低預算驗證">驗證影像引擎</button>
+          @if (!desktop.available && !hasSource()) {
+            <button (click)="loadSynthetic()">載入合成測試影像</button>
+          }
+          <pre aria-label="引擎驗證結果">{{ diagnostic() }}</pre>
+          @if(hasSource()){<p aria-label="預覽耗時">最近預覽 {{preview.elapsedMs().toFixed(1)}} ms</p>}
+        </details>
+      }
+      <div class="panel-actions">    <button
+      class="primary"
+      (click)="openExport()"
+      [disabled]="
+        !hasDocument() || exporting() || busy() || !desktop.connected()
+      "
+    >
+      匯出成品
+    </button></div>
+    </aside>
+  </div>
+  <div class="status" role="status">
+    {{ status() }}
+    @if (exporting()) {
+      <progress max="1" [value]="progress()"></progress
+      ><button (click)="cancelExport()" [disabled]="cancelling()">
+        {{ cancelling() ? "清理中…" : "取消匯出" }}
+      </button>
+    }
+  </div>
+  <dialog #exportDialog aria-labelledby="export-title">
+    <h2 id="export-title">匯出成品</h2>
+    <p>原圖尺寸 · 8-bit sRGB</p>
+    <label
+      >檔案格式<select aria-label="匯出格式" [(valueModel)]="exportFormat">
+        <option value="png">PNG</option>
+        <option value="jpeg">JPEG</option>
+      </select></label
+    >
+    @if (exportFormat === "jpeg") {
+      <label
+        >品質<select aria-label="JPEG 品質" [(valueModel)]="quality">
+          <option [value]="100">100% · 有損</option>
+          <option [value]="75">75% · 有損</option>
+          <option [value]="50">50% · 有損</option>
+        </select></label
+      >
+      <p class="muted">
+        100% 仍為有損壓縮。品質不改變解析度，也不代表檔案大小比例。
+      </p>
+    } @else {
+      <p>PNG 無損</p>
+      <label
+        ><input type="checkbox" [(valueModel)]="preserveAlpha" />保留來源
+        alpha</label
+      >
+    }
+    @if (exportFormat === "jpeg" || !preserveAlpha) {
+      <label
+        >合成背景<input
+          type="color"
+          aria-label="匯出背景色"
+          [(valueModel)]="background"
+      /></label>
+    }
+    <p class="muted">
+      不保留來源 ICC、EXIF、HDR 或高位深。保留 alpha
+      時，光效受來源透明度範圍限制。
+    </p>
+    <div class="actions">
+      <button (click)="exportDialog.close()">取消</button
+      ><button class="primary" (click)="startExport()">選擇儲存位置</button>
+    </div>
+  </dialog>
+</main>

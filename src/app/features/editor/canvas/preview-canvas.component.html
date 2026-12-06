@@ -1,0 +1,47 @@
+<div class="viewport">
+    <canvas
+      #canvas
+      [style.cursor]="picking ? 'crosshair' : 'default'"
+      tabindex="0"
+      aria-label="影像預覽，可縮放、平移與繪製遮色片"
+      (wheel)="wheel($event)"
+      (pointerdown)="down($event)"
+      (pointermove)="move($event)"
+      (pointerup)="up($event)"
+      (pointercancel)="cancel()"
+      (pointerleave)="leave()"
+      (keydown.space)="$event.preventDefault(); space = true"
+      (keyup.space)="space = false"
+      (blur)="space = false"
+    ></canvas>
+    @if (mode === "compare" && frame) {
+      <span class="original-label">原圖</span
+      ><span class="effect-label">效果</span>
+      <button
+        class="divider"
+        role="slider"
+        aria-label="比對分隔線"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        [attr.aria-valuenow]="compare * 100"
+        [style.left.%]="compare * 100"
+        (pointerdown)="compareDown($event)"
+        (pointermove)="compareMove($event)"
+        (pointerup)="comparing = false"
+        (keydown.arrowleft)="setCompare(compare - 0.01)"
+        (keydown.arrowright)="setCompare(compare + 0.01)"
+        (keydown.home)="setCompare(0)"
+        (keydown.end)="setCompare(1)"
+      >
+        ↔
+      </button>
+    }
+    @if (frame) {
+      <div class="view-tools">
+        <button type="button" (click)="zoom(0.8)">−</button
+        ><span>{{ percent }}%</span
+        ><button type="button" (click)="zoom(1.25)">＋</button
+        ><button type="button" (click)="fit()">適應畫面</button>
+      </div>
+    }
+  </div>

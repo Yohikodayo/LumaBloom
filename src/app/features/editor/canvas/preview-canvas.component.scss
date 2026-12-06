@@ -1,0 +1,69 @@
+:host {
+  display: block;
+  min-height: 0;
+  flex: 1;
+}
+.viewport {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #101217;
+}
+canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  outline: none;
+}
+.view-tools {
+  position: absolute;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  background: #232731e8;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+}
+button {
+  color: #edf0f5;
+  background: #303746;
+  border: 1px solid #475067;
+  border-radius: 5px;
+  padding: 5px 10px;
+  cursor: pointer;
+}
+.divider {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 14px;
+  padding: 0;
+  transform: translateX(-50%);
+  border: 0;
+  border-left: 2px solid #ddd;
+  border-radius: 0;
+  background: transparent;
+  color: #fff;
+  touch-action: none;
+  cursor: ew-resize;
+}
+.original-label,
+.effect-label {
+  position: absolute;
+  top: 16px;
+  background: #161922b8;
+  padding: 3px 10px;
+  font-size: 12px;
+}
+.original-label {
+  left: 16px;
+}
+.effect-label {
+  right: 16px;
+}
